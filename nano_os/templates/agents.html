@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">🤖 Agents</div>
+<div class="card">
+  {% if agents %}
+  <table>
+    <tr><th>Agent</th><th>Status</th><th>Tasks Done</th><th>Failed</th><th>Errors</th><th>Last Active</th><th>Children</th></tr>
+    {% for a in agents %}
+    <tr>
+      <td><strong>{{ a.agent_id }}</strong></td>
+      <td><span class="badge badge-{{ 'green' if a.status in ('idle','running') else 'red' if a.status == 'error' else 'gray' }}">{{ a.status }}</span></td>
+      <td>{{ a.tasks_completed }}</td>
+      <td>{{ a.tasks_failed }}</td>
+      <td>{{ a.error_count }}</td>
+      <td style="font-size:11px;color:#888">{{ a.last_task_at or '—' }}</td>
+      <td style="font-size:11px">{{ a.children | join(', ') or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <div class="empty">No agents running. Start nano-life to see agents here.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">💰 Budget</div>
+<div class="card">
+  <div class="card-title">Session Total</div>
+  <div class="cost-total">${{ "%.4f"|format(total_cost) }}</div>
+</div>
+{% if by_agent %}
+<div class="card">
+  <div class="card-title">Per Agent</div>
+  <table>
+    <tr><th>Agent</th><th>Calls</th><th>Cost</th></tr>
+    {% for row in by_agent %}
+    <tr>
+      <td>{{ row.source }}</td>
+      <td>{{ row.calls }}</td>
+      <td>${{ "%.4f"|format(row.total_cost) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

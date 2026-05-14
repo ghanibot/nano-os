@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">📡 Activity Feed <span class="refresh">auto-refresh 10s</span></div>
+<div class="card">
+  {% if feed %}
+    {% for item in feed %}
+    <div class="feed-item">
+      <span class="feed-time">{{ item.time }}</span>
+      <span class="badge badge-blue">{{ item.agent }}</span>
+      {{ item.message }}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">No activity yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

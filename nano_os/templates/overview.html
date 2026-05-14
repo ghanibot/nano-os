@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">Organization Overview</div>
+
+<!-- Stats row -->
+<div class="grid-3" style="margin-bottom:16px">
+  <div class="card stat">
+    <div class="val">{{ agents_alive }}/{{ agents_total }}</div>
+    <div class="lbl">Agents Alive</div>
+  </div>
+  <div class="card stat">
+    <div class="val" style="color:#f0a040">${{ "%.4f"|format(session_cost) }}</div>
+    <div class="lbl">Today's Cost</div>
+  </div>
+  <div class="card stat">
+    <div class="val" style="color:{{ '#e05555' if pending_decisions > 0 else '#3ecf6e' }}">{{ pending_decisions }}</div>
+    <div class="lbl">Decisions Pending</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Activity Feed -->
+  <div class="card">
+    <div class="card-title">Live Activity Feed <span class="refresh">auto-refresh 10s</span></div>
+    {% if feed %}
+      {% for item in feed %}
+      <div class="feed-item">
+        <span class="feed-time">{{ item.time }}</span>
+        <span class="badge badge-{{ item.badge }}">{{ item.agent }}</span>
+        {{ item.message }}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">No activity yet. Start the engine.</div>
+    {% endif %}
+  </div>
+
+  <!-- Agents Status -->
+  <div>
+    <div class="card">
+      <div class="card-title">Agents</div>
+      {% if agents %}
+        {% for agent in agents %}
+        <div class="agent-row">
+          <div>
+            <span class="dot dot-{{ 'green' if agent.status == 'running' or agent.status == 'idle' else 'red' if agent.status == 'error' else 'gray' }}"></span>
+            <strong>{{ agent.agent_id }}</strong>
+            <span class="badge badge-{{ 'green' if agent.status == 'idle' else 'blue' if agent.status == 'running' else 'red' if agent.status == 'error' else 'gray' }}" style="margin-left:6px">{{ agent.status }}</span>
+          </div>
+          <div style="font-size:12px; color:#888">
+            {{ agent.tasks_completed }} tasks · {{ agent.tasks_failed }} fail
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">No agents running.</div>
+      {% endif %}
+    </div>
+
+    <!-- Pending Decisions -->
+    {% if pending_decision_list %}
+    <div class="card" style="border-color:#4a3a1a">
+      <div class="card-title" style="color:#f0a040">⚠️ Decisions Needed</div>
+      {% for d in pending_decision_list[:3] %}
+      <div class="decision-card">
+        <div class="decision-q">{{ d.question }}</div>
+        <div class="decision-meta">Agent: {{ d.agent_id }} · ID: {{ d.id[:12] }}</div>
+        <div>
+          {% for opt in d.options_list %}
+          <form action="/decide/{{ d.id }}/approve" method="post" style="display:inline;margin-right:6px">
+            <input type="hidden" name="choice" value="{{ opt }}">
+            <button class="btn btn-green" type="submit">{{ opt }}</button>
+          </form>
+          {% endfor %}
+          <form action="/decide/{{ d.id }}/reject" method="post" style="display:inline">
+            <button class="btn btn-red" type="submit">Reject</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+      {% if pending_decisions > 3 %}<a href="/decide">See all {{ pending_decisions }} decisions →</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

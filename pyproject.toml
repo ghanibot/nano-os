@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "nano-os"
+version = "0.1.0"
+description = "Web dashboard for nano-eco agent organization — mission control for your autonomous org."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+nano-os = "main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nano_os*"]

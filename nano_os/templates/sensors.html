@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">👁️ Sensors</div>
+<div class="card">
+  {% if sensors %}
+  <table>
+    <tr><th>ID</th><th>Type</th><th>Target Agent</th><th>Status</th></tr>
+    {% for s in sensors %}
+    <tr>
+      <td>{{ s.sensor_id }}</td>
+      <td><span class="badge badge-blue">{{ s.type }}</span></td>
+      <td>{{ s.target_agent }}</td>
+      <td><span class="badge badge-{{ 'green' if s.alive else 'gray' }}">{{ 'running' if s.alive else 'stopped' }}</span></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <div class="empty">No sensors configured. Start nano-sense to see sensors here.</div>
+  {% endif %}
+</div>
+{% endblock %}

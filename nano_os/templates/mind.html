@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">🧠 Org Knowledge</div>
+
+<!-- Search -->
+<div class="card">
+  <form action="/mind" method="get" style="display:flex;gap:8px">
+    <input name="q" value="{{ query }}" placeholder="Search org knowledge..." style="flex:1;padding:8px 12px">
+    <input name="topic" value="{{ topic_filter }}" placeholder="Topic filter" style="width:160px">
+    <button class="btn btn-blue" type="submit">Search</button>
+  </form>
+</div>
+
+<!-- Topics -->
+<div style="margin-bottom:16px">
+  <span style="font-size:12px;color:#888;margin-right:8px">Topics:</span>
+  <a href="/mind" style="margin-right:6px"><span class="badge badge-gray">all</span></a>
+  {% for t in topics %}
+  <a href="/mind?topic={{ t }}" style="margin-right:6px"><span class="badge badge-blue">{{ t }}</span></a>
+  {% endfor %}
+</div>
+
+<!-- Results -->
+{% if records %}
+  {% for r in records %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <span class="badge badge-blue">{{ r.topic }}</span>
+      <span style="font-size:11px;color:#555">{{ r.source }} · {{ r.created_at[:16] }}</span>
+    </div>
+    <div style="font-size:14px;line-height:1.6">{{ r.content }}</div>
+    <div style="font-size:11px;color:#555;margin-top:8px">ID: {{ r.id }} · Agent: {{ r.agent_id }} · Accessed: {{ r.access_count }}x</div>
+    <form action="/mind/{{ r.id }}/delete" method="post" style="margin-top:8px">
+      <button class="btn btn-red" type="submit" style="font-size:11px;padding:3px 8px" onclick="return confirm('Delete this?')">delete</button>
+    </form>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card"><div class="empty">{{ 'No results for "' + query + '"' if query else 'No knowledge stored yet.' }}</div></div>
+{% endif %}
+
+<!-- Add knowledge -->
+<div class="card" style="margin-top:24px">
+  <div class="card-title">Add Knowledge Manually</div>
+  <form action="/mind/add" method="post">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <input name="topic" placeholder="Topic (e.g. finance)" required>
+      <input name="source" placeholder="Source (e.g. manual)">
+    </div>
+    <textarea name="content" placeholder="Knowledge content..." rows="3" style="width:100%;margin-bottom:8px"></textarea>
+    <button class="btn btn-blue" type="submit">Add</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Stats</div>
+  <div class="grid-3">
+    <div class="stat"><div class="val">{{ stats.total_records }}</div><div class="lbl">Records</div></div>
+    <div class="stat"><div class="val">{{ stats.topics }}</div><div class="lbl">Topics</div></div>
+    <div class="stat"><div class="val">{{ stats.contributing_agents }}</div><div class="lbl">Contributing Agents</div></div>
+  </div>
+</div>
+{% endblock %}

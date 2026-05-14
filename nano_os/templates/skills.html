@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">🔧 Skills Registry</div>
+<div class="card">
+  <div class="card-title">External AI Workers</div>
+  <table>
+    <tr><th>Status</th><th>Skill ID</th><th>Name</th><th>Type</th><th>Tags</th><th>Description</th></tr>
+    {% for s in skills %}
+    <tr>
+      <td><span class="badge badge-{{ 'green' if s.available else 'red' }}">{{ '✓ ready' if s.available else '✗ not found' }}</span></td>
+      <td><code style="color:#5b9cf6">{{ s.skill_id }}</code></td>
+      <td>{{ s.name }}</td>
+      <td><span class="badge badge-gray">{{ s.type }}</span></td>
+      <td style="font-size:11px">{{ ', '.join(s.tags) }}</td>
+      <td style="color:#aaa;font-size:12px">{{ s.description[:80] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="card">
+  <div class="card-title">How to install missing skills</div>
+  <div style="font-size:13px;line-height:2;color:#aaa">
+    <code>claude-code</code>: Install Claude Code → <a href="https://claude.ai/code" target="_blank">claude.ai/code</a><br>
+    <code>gemini</code>: <code>pip install google-generativeai</code> + <code>npm install -g @google/gemini-cli</code><br>
+    <code>ollama-*</code>: Install Ollama → <a href="https://ollama.com" target="_blank">ollama.com</a> then <code>ollama pull llama3</code><br>
+    <code>aider</code>: <code>pip install aider-chat</code>
+  </div>
+</div>
+{% endblock %}

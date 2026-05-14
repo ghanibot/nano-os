@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">⚠️ Human Decisions</div>
+
+{% if pending %}
+  {% for d in pending %}
+  <div class="decision-card">
+    <div class="decision-q">{{ d.question }}</div>
+    <div class="decision-meta">
+      Agent: <strong>{{ d.agent_id }}</strong> ·
+      ID: {{ d.id }} ·
+      Created: {{ d.created_at[:16] }} ·
+      Default on timeout: <em>{{ d.default_choice }}</em>
+    </div>
+    {% if d.context_dict %}
+    <div style="font-size:12px; color:#aaa; margin-bottom:10px; background:#1a1a1a; padding:8px; border-radius:4px">
+      {% for k, v in d.context_dict.items() %}<strong>{{ k }}</strong>: {{ v }}&nbsp;&nbsp;{% endfor %}
+    </div>
+    {% endif %}
+    <div>
+      {% for opt in d.options_list %}
+      <form action="/decide/{{ d.id }}/approve" method="post" style="display:inline;margin-right:8px">
+        <input type="hidden" name="choice" value="{{ opt }}">
+        <button class="btn btn-green" type="submit">✓ {{ opt }}</button>
+      </form>
+      {% endfor %}
+      <form action="/decide/{{ d.id }}/reject" method="post" style="display:inline">
+        <button class="btn btn-red" type="submit">✗ Reject</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card"><div class="empty">No pending decisions. Org is running autonomously.</div></div>
+{% endif %}
+
+<div class="card" style="margin-top:24px">
+  <div class="card-title">Decision History</div>
+  <table>
+    <tr><th>ID</th><th>Agent</th><th>Question</th><th>Status</th><th>Choice</th><th>Time</th></tr>
+    {% for d in history %}
+    <tr>
+      <td style="font-size:11px;color:#555">{{ d.id[:12] }}</td>
+      <td>{{ d.agent_id }}</td>
+      <td>{{ d.question[:50] }}</td>
+      <td><span class="badge badge-{{ 'green' if d.status == 'decided' else 'red' if d.status == 'rejected' else 'yellow' if d.status == 'timeout' else 'blue' }}">{{ d.status }}</span></td>
+      <td>{{ d.choice or '—' }}</td>
+      <td style="font-size:11px;color:#555">{{ (d.decided_at or d.created_at)[:16] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

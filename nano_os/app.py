@@ -45,12 +45,13 @@ def _get_budget():
     except Exception:
         return None
 
-def _get_life():
+def _get_life_status() -> list:
+    """Read agent status from shared StatusStore DB (written by nano-life process)."""
     try:
-        from nano_life import LifeManager
-        return LifeManager()
+        from nano_life import StatusStore
+        return StatusStore().read_all()
     except Exception:
-        return None
+        return []
 
 def _get_skills():
     try:
@@ -63,22 +64,21 @@ def _pending_count():
     q = _get_decide()
     return len(q.pending()) if q else 0
 
-def _base_ctx(active: str, request: Request) -> dict:
-    return {"request": request, "active": active, "pending_count": _pending_count()}
+def _base_ctx(active: str) -> dict:
+    return {"active": active, "pending_count": _pending_count()}
+
+
+def _render(request: Request, template: str, ctx: dict):
+    return templates.TemplateResponse(request=request, name=template, context=ctx)
 
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @app.get("/", response_class=HTMLResponse)
 async def overview(request: Request):
-    ctx = _base_ctx("home", request)
+    ctx = _base_ctx("home")
 
-    # Agents (nano-life)
-    agents = []
-    life = _get_life()
-    if life:
-        status = life.status()
-        for agent_id, health in status.items():
-            agents.append(health)
+    # Agents (nano-life StatusStore)
+    agents = _get_life_status()
     ctx["agents"] = agents
     ctx["agents_alive"] = sum(1 for a in agents if a.get("status") in ("idle", "running"))
     ctx["agents_total"] = len(agents)
@@ -119,12 +119,12 @@ async def overview(request: Request):
         except Exception:
             pass
 
-    return templates.TemplateResponse("overview.html", ctx)
+    return _render(request, "overview.html", ctx)
 
 
 @app.get("/decide", response_class=HTMLResponse)
 async def decide_page(request: Request):
-    ctx = _base_ctx("decide", request)
+    ctx = _base_ctx("decide")
     q = _get_decide()
     pending = []
     history = []
@@ -136,7 +136,7 @@ async def decide_page(request: Request):
         history = q.history(limit=30)
     ctx["pending"] = pending
     ctx["history"] = history
-    return templates.TemplateResponse("decide.html", ctx)
+    return _render(request, "decide.html", ctx)
 
 
 @app.post("/decide/{decision_id}/approve")
@@ -157,7 +157,7 @@ async def decide_reject(decision_id: str):
 
 @app.get("/mind", response_class=HTMLResponse)
 async def mind_page(request: Request, q: str = "", topic: str = ""):
-    ctx = _base_ctx("mind", request)
+    ctx = _base_ctx("mind")
     mind = _get_mind()
     records = []
     topics = []
@@ -171,7 +171,7 @@ async def mind_page(request: Request, q: str = "", topic: str = ""):
             records = mind.by_topic("", limit=20) if not topic else mind.by_topic(topic)
     ctx.update({"records": records, "topics": topics, "stats": stats,
                 "query": q, "topic_filter": topic})
-    return templates.TemplateResponse("mind.html", ctx)
+    return _render(request, "mind.html", ctx)
 
 
 @app.post("/mind/add")
@@ -192,15 +192,15 @@ async def mind_delete(record_id: str):
 
 @app.get("/skills", response_class=HTMLResponse)
 async def skills_page(request: Request):
-    ctx = _base_ctx("skills", request)
+    ctx = _base_ctx("skills")
     registry = _get_skills()
     ctx["skills"] = registry.list_skills() if registry else []
-    return templates.TemplateResponse("skills.html", ctx)
+    return _render(request, "skills.html", ctx)
 
 
 @app.get("/budget", response_class=HTMLResponse)
 async def budget_page(request: Request):
-    ctx = _base_ctx("budget", request)
+    ctx = _base_ctx("budget")
     b = _get_budget()
     ctx["total_cost"] = 0.0
     ctx["by_agent"] = []
@@ -213,12 +213,12 @@ async def budget_page(request: Request):
                 ctx["by_agent"] = b.by_source()
         except Exception:
             pass
-    return templates.TemplateResponse("budget.html", ctx)
+    return _render(request, "budget.html", ctx)
 
 
 @app.get("/feed", response_class=HTMLResponse)
 async def feed_page(request: Request):
-    ctx = _base_ctx("feed", request)
+    ctx = _base_ctx("feed")
     feed = []
     try:
         from nano_log import NanoLogger
@@ -234,24 +234,18 @@ async def feed_page(request: Request):
     except Exception:
         pass
     ctx["feed"] = feed
-    return templates.TemplateResponse("feed.html", ctx)
+    return _render(request, "feed.html", ctx)
 
 
 @app.get("/agents", response_class=HTMLResponse)
 async def agents_page(request: Request):
-    ctx = _base_ctx("agents", request)
-    life = _get_life()
-    agents = []
-    if life:
-        status = life.status()
-        for aid, health in status.items():
-            agents.append(health)
-    ctx["agents"] = agents
-    return templates.TemplateResponse("agents.html", ctx)
+    ctx = _base_ctx("agents")
+    ctx["agents"] = _get_life_status()
+    return _render(request, "agents.html", ctx)
 
 
 @app.get("/sensors", response_class=HTMLResponse)
 async def sensors_page(request: Request):
-    ctx = _base_ctx("sensors", request)
+    ctx = _base_ctx("sensors")
     ctx["sensors"] = []
-    return templates.TemplateResponse("sensors.html", ctx)
+    return _render(request, "sensors.html", ctx)
